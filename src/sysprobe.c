@@ -1,4 +1,7 @@
+#include <ctype.h>
+#include <dirent.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/statvfs.h>
 #include <sys/sysinfo.h>
@@ -9,7 +12,7 @@ static void print_usage(const char *prog) {
     printf("Secenekler:\n");
     printf("  --sys          Sistem ve bellek bilgilerini gosterir\n");
     printf("  --disk [PATH]  Belirtilen dizinin disk bilgisini gosterir (varsayilan: /)\n");
-    printf("  --proc         Surec ozetini listeler\n");
+    printf("  --proc         Surec ozetini (PID|STATE|RSS_KB|NAME) listeler\n");
     printf("  --help         Bu yardim mesajini gosterir\n");
 }
 
@@ -78,6 +81,64 @@ static int show_disk_info(const char *path) {
     return 0;
 }
 
+static int is_numeric(const char *str) {
+    if (!str || *str == '\0') {
+        return 0;
+    }
+    for (const char *p = str; *p != '\0'; p++) {
+        if (!isdigit((unsigned char)*p)) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+static int show_proc_info(void) {
+    DIR *dir = opendir("/proc");
+    if (!dir) {
+        perror("/proc acilamadi");
+        return 1;
+    }
+
+    printf("PID|STATE|RSS_KB|NAME\n");
+
+    struct dirent *entry;
+    while ((entry = readdir(dir)) != NULL) {
+        if (!is_numeric(entry->d_name)) {
+            continue;
+        }
+
+        char path[512];
+        snprintf(path, sizeof(path), "/proc/%s/status", entry->d_name);
+
+        FILE *fp = fopen(path, "r");
+        if (!fp) {
+            continue;
+        }
+
+        char line[256];
+        char name[128] = "unknown";
+        char state = '?';
+        unsigned long rss_kb = 0;
+
+        while (fgets(line, sizeof(line), fp)) {
+            if (strncmp(line, "Name:", 5) == 0) {
+                sscanf(line + 5, " %127s", name);
+            } else if (strncmp(line, "State:", 6) == 0) {
+                sscanf(line + 6, " %c", &state);
+            } else if (strncmp(line, "VmRSS:", 6) == 0) {
+                sscanf(line + 6, " %lu", &rss_kb);
+            }
+        }
+
+        fclose(fp);
+        printf("%s|%c|%lu|%s\n", entry->d_name, state, rss_kb, name);
+    }
+
+    closedir(dir);
+    return 0;
+}
+
 int main(int argc, char *argv[]) {
     if (argc < 2) {
         print_usage(argv[0]);
@@ -98,6 +159,10 @@ int main(int argc, char *argv[]) {
         return show_disk_info(path);
     }
 
-    fprintf(stderr, "Hata: Bilinmeyen veya henuz eklenmemis secenek: %s\n", argv[1]);
+    if (strcmp(argv[1], "--proc") == 0) {
+        return show_proc_info();
+    }
+
+    fprintf(stderr, "Hata: Bilinmeyen secenek: %s\n", argv[1]);
     return 1;
 }
