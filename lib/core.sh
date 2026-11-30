@@ -160,3 +160,74 @@ generate_report() {
         return 1
     fi
 }
+
+# 8. Cron zamanlama yonetimi (ekleme, kaldirma, durum)
+CRON_TAG="# PARDUS_SYS_INFO_CRON"
+
+cron_status() {
+    if ! command -v crontab >/dev/null 2>&1; then
+        echo "Hata: crontab komutu bulunamadi." >&2
+        return 1
+    fi
+
+    if crontab -l 2>/dev/null | grep -q "$CRON_TAG"; then
+        echo "Cron durumu: AKTIF"
+        crontab -l 2>/dev/null | grep "$CRON_TAG"
+        return 0
+    else
+        echo "Cron durumu: PASIF"
+        return 1
+    fi
+}
+
+cron_add() {
+    if ! command -v crontab >/dev/null 2>&1; then
+        echo "Hata: crontab komutu bulunamadi." >&2
+        log_msg "ERROR" "crontab komutu bulunamadi."
+        return 1
+    fi
+
+    local job="${CRON_SCHEDULE} ${BASE_DIR}/arac.sh --rapor >/dev/null 2>&1 ${CRON_TAG}"
+    local current_cron
+    current_cron="$(crontab -l 2>/dev/null | grep -v "$CRON_TAG" || true)"
+
+    {
+        if [[ -n "$current_cron" ]]; then
+            echo "$current_cron"
+        fi
+        echo "$job"
+    } | crontab - 2>> "$LOG_PATH"
+
+    if [[ $? -eq 0 ]]; then
+        log_msg "INFO" "Cron gorevi eklendi: $CRON_SCHEDULE"
+        echo "Cron gorevi eklendi ($CRON_SCHEDULE)."
+        return 0
+    else
+        log_msg "ERROR" "Cron gorevi eklenemedi."
+        echo "Hata: Cron gorevi eklenemedi." >&2
+        return 1
+    fi
+}
+
+cron_remove() {
+    if ! command -v crontab >/dev/null 2>&1; then
+        echo "Hata: crontab komutu bulunamadi." >&2
+        return 1
+    fi
+
+    if ! crontab -l 2>/dev/null | grep -q "$CRON_TAG"; then
+        echo "Kaldirilacak aktif bir cron gorevi bulunamadi."
+        return 0
+    fi
+
+    crontab -l 2>/dev/null | grep -v "$CRON_TAG" | crontab - 2>> "$LOG_PATH"
+    if [[ $? -eq 0 ]]; then
+        log_msg "INFO" "Cron gorevi kaldirildi."
+        echo "Cron gorevi basariyla kaldirildi."
+        return 0
+    else
+        log_msg "ERROR" "Cron gorevi kaldirilamadi."
+        echo "Hata: Cron gorevi kaldirilamadi." >&2
+        return 1
+    fi
+}
