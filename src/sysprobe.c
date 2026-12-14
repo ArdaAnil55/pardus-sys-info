@@ -13,6 +13,7 @@ static void print_usage(const char *prog) {
     printf("  --sys          Sistem ve bellek bilgilerini gosterir\n");
     printf("  --disk [PATH]  Belirtilen dizinin disk bilgisini gosterir (varsayilan: /)\n");
     printf("  --proc         Surec ozetini (PID|STATE|RSS_KB|NAME) listeler\n");
+    printf("  --cpu          Islemci modeli ve cekirdek sayisini gosterir\n");
     printf("  --help         Bu yardim mesajini gosterir\n");
 }
 
@@ -139,6 +140,50 @@ static int show_proc_info(void) {
     return 0;
 }
 
+static int show_cpu_info(void) {
+    FILE *fp = fopen("/proc/cpuinfo", "r");
+    if (!fp) {
+        perror("/proc/cpuinfo acilamadi");
+        return 1;
+    }
+
+    char line[256];
+    char model[128] = "Bilinmiyor";
+    double mhz = 0.0;
+    int cores = 0;
+    int model_found = 0;
+
+    while (fgets(line, sizeof(line), fp)) {
+        if (strncmp(line, "processor", 9) == 0) {
+            cores++;
+        } else if (!model_found && strncmp(line, "model name", 10) == 0) {
+            char *colon = strchr(line, ':');
+            if (colon) {
+                colon++;
+                while (*colon == ' ' || *colon == '\t') {
+                    colon++;
+                }
+                strncpy(model, colon, sizeof(model) - 1);
+                model[sizeof(model) - 1] = '\0';
+                model[strcspn(model, "\r\n")] = '\0';
+                model_found = 1;
+            }
+        } else if (mhz == 0.0 && strncmp(line, "cpu MHz", 7) == 0) {
+            char *colon = strchr(line, ':');
+            if (colon) {
+                sscanf(colon + 1, " %lf", &mhz);
+            }
+        }
+    }
+
+    fclose(fp);
+
+    printf("CPU_MODEL=%s\n", model);
+    printf("CPU_CORES=%d\n", cores);
+    printf("CPU_MHZ=%.1f\n", mhz);
+    return 0;
+}
+
 int main(int argc, char *argv[]) {
     if (argc < 2) {
         print_usage(argv[0]);
@@ -161,6 +206,10 @@ int main(int argc, char *argv[]) {
 
     if (strcmp(argv[1], "--proc") == 0) {
         return show_proc_info();
+    }
+
+    if (strcmp(argv[1], "--cpu") == 0) {
+	return show_cpu_info();
     }
 
     fprintf(stderr, "Hata: Bilinmeyen secenek: %s\n", argv[1]);
