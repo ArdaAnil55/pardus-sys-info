@@ -231,3 +231,33 @@ cron_remove() {
         return 1
     fi
 }
+
+# 9. Islemci (CPU) ozetini C aracindan okuma
+get_cpu_summary() {
+    local raw_out
+    if ! raw_out="$("$SYSPROBE_BIN" --cpu 2>> "$LOG_PATH")"; then
+        echo "Hata: Islemci bilgileri alinamadi." >&2
+        log_msg "ERROR" "sysprobe --cpu calistirilamadi."
+        return 1
+    fi
+
+    local model cores mhz
+    model=$(echo "$raw_out" | grep -E '^CPU_MODEL=' | cut -d'=' -f2-)
+    cores=$(echo "$raw_out" | grep -E '^CPU_CORES=' | cut -d'=' -f2)
+    mhz=$(echo "$raw_out"   | grep -E '^CPU_MHZ='   | cut -d'=' -f2)
+
+    echo "=== ISLEMCI (CPU) BILGISI ==="
+    echo "Model          : $model"
+    echo "Mantiksal Cek. : $cores"
+    echo "Frekans        : ${mhz} MHz"
+}
+
+# 10. Son 20 log kaydini goruntuleme
+get_recent_logs() {
+    echo "=== SON 20 LOG KAYDI ==="
+    if [[ ! -f "$LOG_PATH" ]]; then
+        echo "Henuz log kaydi bulunmuyor."
+        return 0
+    fi
+    tail -n 20 "$LOG_PATH"
+}

@@ -22,6 +22,7 @@ Cron Yonetimi:
   --cron-durum    Mevcut cron zamanlamasini gosterir
 
 Diger:
+  --log	          Son 20 log kaydini gosterir
   --help, -h      Bu yardim mesajini gosterir
 EOF
 }
@@ -39,6 +40,8 @@ case "$1" in
     --cli)
         log_msg "INFO" "CLI ozet kipi calistirildi."
         get_sys_summary
+	echo ""
+	get_cpu_summary
         echo ""
         get_disk_summary
         echo ""
@@ -82,6 +85,9 @@ case "$1" in
             exit 1
         fi
         ;;
+    --log)
+	get_recent_logs
+	;;
     --help|-h)
         print_help
         ;;

@@ -12,7 +12,7 @@ run_tui() {
     local choice
     while true; do
         choice=$(whiptail --title "Pardus Sistem Bilgi Araci (TUI)" \
-            --menu "Bir islem seciniz:" 18 65 8 \
+            --menu "Bir islem seciniz:" 20 65 10 \
             "1" "Sistem ve Bellek Ozeti" \
             "2" "Disk Kullanimi" \
             "3" "En Cok RAM Kullanan Surecler" \
@@ -20,11 +20,13 @@ run_tui() {
             "5" "Cron Zamanlamasi Ekle" \
             "6" "Cron Zamanlamasini Kaldir" \
             "7" "Cron Durumunu Goruntule" \
-            "8" "Cikis" \
+	    "8" "Islemci (CPU) Bilgisi" \
+	    "9" "Son Log Kayitlari" \
+	    "10" "Cikis" \
             3>&1 1>&2 2>&3)
 
         # Cancel veya ESC basilirsa cik
-        if [[ $? -ne 0 ]] || [[ "$choice" == "8" ]]; then
+        if [[ $? -ne 0 ]] || [[ "$choice" == "10" ]]; then
             log_msg "INFO" "TUI kipinden cikis yapildi."
             break
         fi
@@ -69,6 +71,16 @@ run_tui() {
                 out="$(cron_status 2>&1)"
                 whiptail --title "Cron Durumu" --msgbox "$out" 12 70
                 ;;
+	    8)
+    		local out
+    		out="$(get_cpu_summary)"
+    		whiptail --title "Islemci (CPU) Bilgisi" --msgbox "$out" 12 70
+    		;;
+	    9)
+    		local out
+    		out="$(get_recent_logs)"
+    		whiptail --title "Son Log Kayitlari" --scrolltext --msgbox "$out" 20 75
+    		;;
         esac
     done
 }

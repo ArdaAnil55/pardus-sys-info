@@ -21,7 +21,7 @@ run_gui() {
             --title="Pardus Sistem Bilgi Araci (GUI)" \
             --text="Yapmak istediginiz islemi seciniz:" \
             --column="No" --column="Islem" \
-            --width=520 --height=360 \
+            --width=420 --height=360 \
             "1" "Sistem ve Bellek Ozeti" \
             "2" "Disk Kullanimi" \
             "3" "En Cok RAM Kullanan Surecler" \
@@ -29,11 +29,13 @@ run_gui() {
             "5" "Cron Zamanlamasi Ekle" \
             "6" "Cron Zamanlamasini Kaldir" \
             "7" "Cron Durumunu Goruntule" \
-            "8" "Cikis" \
+            "8" "Islemci (CPU) Bilgisi" \
+	    "9" "Son Log Kayitlari" \
+	    "10" "Cikis" \
             2>/dev/null)
 
         # Pencere kapatilirsa, Iptal'e basilirsa veya Cikis secilirse donguden cik
-        if [[ $? -ne 0 ]] || [[ -z "$choice" ]] || [[ "$choice" == "8" ]]; then
+        if [[ $? -ne 0 ]] || [[ -z "$choice" ]] || [[ "$choice" == "10" ]]; then
             log_msg "INFO" "GUI kipinden cikis yapildi."
             break
         fi
@@ -86,6 +88,18 @@ run_gui() {
                 out="$(cron_status 2>&1)"
                 zenity --info --title="Cron Durumu" --text="$out" --width=500 2>/dev/null
                 ;;
+	    8)
+    		get_cpu_summary | zenity --text-info \
+        	--title="Islemci (CPU) Bilgisi" \
+        	--font="Monospace 10" \
+        	--width=600 --height=240 2>/dev/null
+    		;;
+	    9)
+    		get_recent_logs | zenity --text-info \
+        	--title="Son Log Kayitlari" \
+        	--font="Monospace 10" \
+        	--width=700 --height=400 2>/dev/null
+    		;;
         esac
     done
 }
