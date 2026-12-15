@@ -74,9 +74,9 @@ chmod +x arac.sh
 
 ### Ekran Görüntüleri
 
-* **CLI Kipi:** `![CLI Görünümü](docs/screenshots/cli.png)
-* **TUI Kipi (whiptail):** `![TUI Görünümü](docs/screenshots/tui.png)
-* **GUI Kipi (Zenity):** `![GUI Görünümü](docs/screenshots/gui.png)
+* **CLI Kipi:** ![CLI Görünümü](docs/screenshots/cli.png)
+* **TUI Kipi (whiptail):** ![TUI Görünümü](docs/screenshots/tui.png)
+* **GUI Kipi (Zenity):** ![GUI Görünümü](docs/screenshots/gui.png)
 
 ---
 
