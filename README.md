@@ -5,7 +5,7 @@
 ## Tanıtım Videosu
 
 Kurulum adımlarını ve üç çalışma kipinin (CLI, TUI, GUI) kullanımını gösteren sesli anlatımlı YouTube videosu:
-* **YouTube Bağlantısı:** `[YouTube video linkini buraya ekle]`
+* **YouTube Bağlantısı:** [Pardus C Destekli Sistem Bilgi Aracı Tanıtım Videosu](https://youtu.be/B-HsmZydCHk)
 
 ---
 
