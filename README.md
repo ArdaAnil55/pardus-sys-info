@@ -50,7 +50,7 @@ sudo apt install -y gcc make whiptail zenity cron
 ### 2. Depoyu Klonlama ve Derleme
 
 ```bash
-git clone [https://github.com/ArdaAnil55/pardus-sys-info.git](https://github.com/ArdaAnil55/pardus-sys-info.git)
+git clone https://github.com/ArdaAnil55/pardus-sys-info.git
 cd pardus-sys-info
 make
 chmod +x arac.sh
